@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>🎧 Smart Playlist — Recommandations musicales</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(135deg, #0d0d0d 0%, #1a1a1a 100%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    h1 { 
+      color: #1db954; 
+      font-size: 2.8rem; 
+      margin-bottom: 10px; 
+      text-shadow: 0 0 10px #1db954;
+    }
+
+    p { 
+      color: #ccc; 
+      font-size: 1.1rem; 
+      margin-bottom: 30px; 
+      text-align: center;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 25px;
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    .track {
+      background: #121212;
+      border-radius: 15px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .track:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(29, 185, 84, 0.5);
+      background: #1db954;
+      color: #000;
+    }
+
+    #recommendation {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    #recommended-track p {
+      background: #1db954;
+      padding: 15px 20px;
+      border-radius: 12px;
+      margin: 10px 0;
+      transition: transform 0.3s;
+      width: 300px;
+      max-width: 90%;
+      color: #000;
+    }
+
+    #recommended-track p:hover { 
+      transform: scale(1.05); 
+    }
+
+    button {
+      background: linear-gradient(135deg, #1db954 0%, #1ed760 100%);
+      color: #000;
+      border: none;
+      padding: 12px 25px;
+      margin-top: 20px;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(29, 185, 84, 0.5);
+    }
+
+    @keyframes fadeIn { from {opacity:0} to {opacity:1} }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>🎵 Ma Playlist Intelligente</h1>
+  <p>Sélectionne un morceau pour découvrir des recommandations similaires 🎧</p>
+
+  <div id="music-list" class="grid"></div>
+
+  <div id="recommendation" class="hidden">
+    <h2>✨ Recommandations</h2>
+    <div id="recommended-track"></div>
+    <button id="restart">Revenir à la playlist</button>
+  </div>
+
+  <script>
+    // === le même JS que ton code original, inchangé ===
+    const userSongs = [
+      { title: "Blinding Lights", artist: "The Weeknd", tempo: 170, energy: 0.9, valence: 0.8, genre: "pop" },
+      { title: "Viva La Vida", artist: "Coldplay", tempo: 138, energy: 0.7, valence: 0.8, genre: "pop" },
+      { title: "Shape of You", artist: "Ed Sheeran", tempo: 96, energy: 0.75, valence: 0.8, genre: "pop" },
+      { title: "As It Was", artist: "Harry Styles", tempo: 174, energy: 0.7, valence: 0.75, genre: "pop" },
+      { title: "Tourner dans le vide", artist: "Indila", tempo: 140, energy: 0.7, valence: 0.5, genre: "popfr" },
+      { title: "Balance ton quoi", artist: "Angèle", tempo: 115, energy: 0.7, valence: 0.8, genre: "popfr" },
+      { title: "Lose Yourself", artist: "Eminem", tempo: 171, energy: 0.95, valence: 0.4, genre: "rap" },
+      { title: "HUMBLE.", artist: "Kendrick Lamar", tempo: 150, energy: 0.95, valence: 0.45, genre: "rap" },
+      { title: "Basique", artist: "Orelsan", tempo: 105, energy: 0.85, valence: 0.45, genre: "rapfr" },
+      { title: "Mwaka Moon", artist: "Kalash feat. Damso", tempo: 125, energy: 0.85, valence: 0.6, genre: "rapfr" },
+      { title: "Smells Like Teen Spirit", artist: "Nirvana", tempo: 117, energy: 0.95, valence: 0.4, genre: "rock" },
+      { title: "Seven Nation Army", artist: "The White Stripes", tempo: 124, energy: 0.85, valence: 0.5, genre: "rock" },
+      { title: "Get Lucky", artist: "Daft Punk", tempo: 116, energy: 0.8, valence: 0.95, genre: "electro" },
+      { title: "Uptown Funk", artist: "Mark Ronson", tempo: 115, energy: 0.95, valence: 0.9, genre: "funk" }
+    ];
+
+    const globalSongs = [
+      // Pop internationale
+      { title: "Levitating", artist: "Dua Lipa", tempo: 103, energy: 0.85, valence: 0.9, genre: "pop" },
+      { title: "Don't Start Now", artist: "Dua Lipa", tempo: 124, energy: 0.9, valence: 0.9, genre: "pop" },
+      { title: "Love Story", artist: "Taylor Swift", tempo: 118, energy: 0.8, valence: 0.9, genre: "pop" },
+      { title: "Adore You", artist: "Harry Styles", tempo: 100, energy: 0.7, valence: 0.85, genre: "pop" },
+      { title: "Stay", artist: "The Kid LAROI", tempo: 170, energy: 0.8, valence: 0.6, genre: "pop" },
+      // Pop française
+      { title: "Tout oublier", artist: "Angèle & Roméo Elvis", tempo: 120, energy: 0.8, valence: 0.9, genre: "popfr" },
+      { title: "Je te promets", artist: "Johnny Hallyday", tempo: 75, energy: 0.4, valence: 0.6, genre: "popfr" },
+      { title: "Dernière danse", artist: "Indila", tempo: 88, energy: 0.5, valence: 0.4, genre: "popfr" },
+      { title: "Jour 1", artist: "Louane", tempo: 110, energy: 0.7, valence: 0.8, genre: "popfr" },
+      { title: "Sainte Victoire", artist: "Clara Luciani", tempo: 112, energy: 0.7, valence: 0.75, genre: "popfr" },
+      // Rap international
+      { title: "Nonstop", artist: "Drake", tempo: 150, energy: 0.9, valence: 0.4, genre: "rap" },
+      { title: "SICKO MODE", artist: "Travis Scott", tempo: 155, energy: 0.9, valence: 0.6, genre: "rap" },
+      { title: "DNA.", artist: "Kendrick Lamar", tempo: 140, energy: 0.95, valence: 0.45, genre: "rap" },
+      { title: "God's Plan", artist: "Drake", tempo: 153, energy: 0.8, valence: 0.5, genre: "rap" },
+      { title: "Ni**as in Paris", artist: "Jay-Z & Kanye West", tempo: 150, energy: 0.95, valence: 0.6, genre: "rap" },
+      // Rap français
+      { title: "Réseaux", artist: "Niska", tempo: 130, energy: 0.9, valence: 0.7, genre: "rapfr" },
+      { title: "Sapés comme jamais", artist: "Maître Gims", tempo: 115, energy: 0.85, valence: 0.8, genre: "rapfr" },
+      { title: "J'suis QLF", artist: "PNL", tempo: 130, energy: 0.7, valence: 0.4, genre: "rapfr" },
+      { title: "Angela", artist: "Hatik", tempo: 95, energy: 0.75, valence: 0.65, genre: "rapfr" },
+      { title: "Tombé", artist: "MHD", tempo: 118, energy: 0.85, valence: 0.75, genre: "rapfr" },
+      // Rock / Alternatif
+      { title: "Boulevard of Broken Dreams", artist: "Green Day", tempo: 84, energy: 0.7, valence: 0.3, genre: "rock" },
+      { title: "Radioactive", artist: "Imagine Dragons", tempo: 136, energy: 0.9, valence: 0.6, genre: "rock" },
+      { title: "The Less I Know The Better", artist: "Tame Impala", tempo: 118, energy: 0.7, valence: 0.8, genre: "rock" },
+      { title: "Take Me Out", artist: "Franz Ferdinand", tempo: 104, energy: 0.9, valence: 0.7, genre: "rock" },
+      // Electro / Funk
+      { title: "One More Time", artist: "Daft Punk", tempo: 123, energy: 0.9, valence: 0.9, genre: "electro" },
+      { title: "Midnight City", artist: "M83", tempo: 105, energy: 0.8, valence: 0.85, genre: "electro" },
+      { title: "Treasure", artist: "Bruno Mars", tempo: 116, energy: 0.9, valence: 0.95, genre: "funk" },
+      { title: "24K Magic", artist: "Bruno Mars", tempo: 107, energy: 0.9, valence: 0.95, genre: "funk" }
+    ];
+
+    const listDiv = document.getElementById("music-list");
+    const recoDiv = document.getElementById("recommendation");
+    const recommendedTrackDiv = document.getElementById("recommended-track");
+    const restartBtn = document.getElementById("restart");
+
+    userSongs.forEach(song => {
+      const div = document.createElement("div");
+      div.className = "track";
+      div.textContent = `${song.title} — ${song.artist}`;
+      div.onclick = () => recommendSong(song);
+      listDiv.appendChild(div);
+    });
+
+    function cosineSimilarity(a, b) {
+      const v1 = [a.tempo / 200, a.energy, a.valence];
+      const v2 = [b.tempo / 200, b.energy, b.valence];
+      const dot = v1.reduce((sum, v, i) => sum + v * v2[i], 0);
+      const magA = Math.sqrt(v1.reduce((sum, v) => sum + v ** 2, 0));
+      const magB = Math.sqrt(v2.reduce((sum, v) => sum + v ** 2, 0));
+      return dot / (magA * magB);
+    }
+
+    const genreMap = {
+      pop: ["electro", "popfr", "funk"],
+      rock: ["pop", "electro"],
+      rap: ["rapfr"],
+      rapfr: ["rap", "popfr"],
+      popfr: ["pop", "electro", "rapfr"],
+      electro: ["pop", "rock"],
+      funk: ["pop"]
+    };
+
+    function recommendSong(selected) {
+      let candidates = globalSongs.filter(s => s.genre === selected.genre);
+      if (candidates.length < 3) {
+        const cousins = genreMap[selected.genre] || [];
+        candidates = globalSongs.filter(s => cousins.includes(s.genre));
+      }
+
+      const scored = candidates.map(song => ({
+        ...song,
+        score: cosineSimilarity(selected, song)
+      }));
+
+      scored.sort((a, b) => b.score - a.score);
+      const top = scored.slice(0, 3);
+      displayReco(selected, top);
+    }
+
+    function displayReco(selected, bestMatches) {
+      listDiv.classList.add("hidden");
+      recoDiv.classList.remove("hidden");
+      recommendedTrackDiv.innerHTML = bestMatches.map(
+        s => `<p><strong>${s.title}</strong> — ${s.artist}<br><small>Genre : ${s.genre}, similarité ${(s.score * 100).toFixed(1)}%</small></p>`
+      ).join("");
+    }
+
+    restartBtn.onclick = () => {
+      listDiv.classList.remove("hidden");
+      recoDiv.classList.add("hidden");
+    };
+  </script>
+</body>
+</html>
